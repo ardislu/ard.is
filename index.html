@@ -93,7 +93,7 @@
       padding: 0;
       line-height: 0;
       background: none;
-      transition: background-color 400ms;
+      transition: background-color 400ms, translate 400ms, box-shadow 400ms;
 
       &::before {
         content: "";
@@ -142,7 +142,14 @@
     #ascii-container button:focus {
       cursor: pointer;
       background: hsl(216deg 90% 80% / 0.5);
-      transition: background-color 200ms;
+      translate: 0 -2px;
+      box-shadow: 0 3px hsl(216deg 50% 50%);
+      transition: background-color 200ms, translate 200ms, box-shadow 200ms;
+    }
+
+    #ascii-container button:active {
+      translate: none;
+      box-shadow: none;
     }
 
     #theme-toggle {
