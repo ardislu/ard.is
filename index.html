@@ -107,6 +107,16 @@
         animation: flicker 1s linear var(--delay) infinite alternate;
       }
 
+      & .dot {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        translate: -50% -50%;
+        aspect-ratio: 1;
+        pointer-events: none;
+        border-radius: 50%;
+      }
+
       &.background {
         left: 2.5ch;
         bottom: 2.4ch;
@@ -256,7 +266,8 @@
       asciiContainer.textContent = frames[currentFrame];
       requestAnimationFrame(step);
     }
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion.matches) {
       asciiContainer.textContent = ascii;
     }
     else {
@@ -273,13 +284,40 @@
       return Math.random() < 0.5 ? -1 : 1;
     }
 
+    function showConfetti(button) {
+      if (reducedMotion.matches) return;
+
+      const dotCount = Math.floor(randomBetween(8, 17));
+      for (let i = 0; i < dotCount; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.style.width = `${randomBetween(2, 6)}px`;
+        dot.style.backgroundColor = `hsl(${randomBetween(0, 360)} 85% ${randomBetween(45, 70)}%)`;
+
+        // Pick one direction per sector to avoid clustering.
+        dot.style.rotate = `${(i + Math.random()) / dotCount}turn`;
+        button.append(dot);
+
+        const animation = dot.animate([
+          { transform: `translateX(${randomBetween(3, 9)}px)`, opacity: 1 },
+          { transform: `translateX(${randomBetween(20, 65)}px)`, opacity: 0 }
+        ], {
+          duration: randomBetween(300, 750),
+          easing: 'ease-out'
+        });
+        animation.onfinish = () => dot.remove();
+      }
+    }
+
     function addEffectButton(name, applyEffect) {
       const button = document.createElement('button');
       button.classList.add('effect', name);
       button.style.setProperty('--delay', `${randomBetween(0, 5)}s`);
       button.addEventListener('click', () => {
-        button.textContent = '!';
+        // Replacing textContent would remove dots from earlier clicks.
+        if (!button.firstChild) button.append('!');
         applyEffect();
+        showConfetti(button);
       });
       effectButtons.push(button);
     }
