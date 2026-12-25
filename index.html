@@ -250,10 +250,7 @@
       const currentFrame = Math.floor((timestamp - start) / msPerFrame);
       if (currentFrame >= frames.length) {
         asciiContainer.textContent = ascii;
-        asciiContainer.insertAdjacentElement('beforeend', backgroundEffect);
-        asciiContainer.insertAdjacentElement('beforeend', skewEffect);
-        asciiContainer.insertAdjacentElement('beforeend', colorEffect);
-        asciiContainer.insertAdjacentElement('beforeend', translateEffect);
+        asciiContainer.append(...effectButtons);
         return;
       }
       asciiContainer.textContent = frames[currentFrame];
@@ -266,41 +263,48 @@
       requestAnimationFrame(step);
     }
 
-    // Add hidden effect
-    const backgroundEffect = document.createElement('button');
-    backgroundEffect.classList.add('effect', 'background');
-    backgroundEffect.style.setProperty('--delay', `${Math.floor(Math.random() * 5000)}ms`);
-    backgroundEffect.addEventListener('click', e => {
-      e.target.textContent = '!';
-      asciiContainer.style.setProperty('--color', `${Math.floor(Math.random() * 360)}deg`);
+    const effectButtons = [];
+
+    function randomBetween(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function randomSign() {
+      return Math.random() < 0.5 ? -1 : 1;
+    }
+
+    function addEffectButton(name, applyEffect) {
+      const button = document.createElement('button');
+      button.classList.add('effect', name);
+      button.style.setProperty('--delay', `${randomBetween(0, 5)}s`);
+      button.addEventListener('click', () => {
+        button.textContent = '!';
+        applyEffect();
+      });
+      effectButtons.push(button);
+    }
+
+    addEffectButton('background', () => {
+      const hue = Math.floor(randomBetween(0, 360));
+      asciiContainer.style.setProperty('--color', `${hue}deg`);
     });
 
-    // Add hidden effect 2
-    const skewEffect = document.createElement('button');
-    skewEffect.classList.add('effect', 'skew');
-    skewEffect.style.setProperty('--delay', `${Math.floor(Math.random() * 5000)}ms`);
-    skewEffect.addEventListener('click', e => {
-      e.target.textContent = '!';
-      asciiContainer.style.setProperty('--skew', `${(Math.random() * 8 + 1) * (Math.random() < 0.5 ? 1 : -1)}deg`);
+    addEffectButton('skew', () => {
+      const skew = randomBetween(1, 9) * randomSign();
+      asciiContainer.style.setProperty('--skew', `${skew}deg`);
     });
 
-    // Add hidden effect 3
-    const colorEffect = document.createElement('button');
-    colorEffect.classList.add('effect', 'color');
-    colorEffect.style.setProperty('--delay', `${Math.floor(Math.random() * 5000)}ms`);
     const highlightStyle = document.createElement('style');
     document.head.appendChild(highlightStyle);
-    colorEffect.addEventListener('click', e => {
-      e.target.textContent = '!';
-
+    addEffectButton('color', () => {
       if (CSS.highlights !== undefined) {
-        const textNode = document.querySelector('pre').childNodes[0];
+        const textNode = asciiContainer.firstChild;
         const highlights = Array.from({ length: 10 }, () => []);
         for (let i = 0; i < ascii.length; i += 2) {
           const range = new Range();
           range.setStart(textNode, i);
           range.setEnd(textNode, Math.min(i + 2, ascii.length));
-          highlights[Math.floor(Math.random() * 10)].push(range);
+          highlights[Math.floor(Math.random() * highlights.length)].push(range);
         }
         highlightStyle.textContent = '';
         highlights.forEach((highlight, i) => {
@@ -310,17 +314,11 @@
       }
     });
 
-    // Add hidden effect 4
-    const translateEffect = document.createElement('button');
-    translateEffect.classList.add('effect', 'translate');
-    translateEffect.style.setProperty('--delay', `${Math.floor(Math.random() * 5000)}ms`);
-    translateEffect.addEventListener('click', e => {
-      e.target.textContent = '!';
-
-      const xOffset = Math.floor(Math.random() * 5 + 5) * (Math.random() < 0.5 ? 1 : -1);
-      const yOffset = Math.floor(Math.random() * 5 + 5) * (Math.random() < 0.5 ? 1 : -1);
-      asciiContainer.style.setProperty('--xOffset', `${xOffset}px`);
-      asciiContainer.style.setProperty('--yOffset', `${yOffset}px`);
+    addEffectButton('translate', () => {
+      for (const axis of ['x', 'y']) {
+        const offset = Math.floor(randomBetween(5, 10)) * randomSign();
+        asciiContainer.style.setProperty(`--${axis}Offset`, `${offset}px`);
+      }
     });
 
     // Inject obfuscated email. To block low-effort scraping.
