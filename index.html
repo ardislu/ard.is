@@ -79,6 +79,9 @@
       transition: transform 200ms, translate 200ms, filter 200ms;
       transform: skew(0deg, var(--skew));
       translate: var(--xOffset) var(--yOffset);
+    }
+
+    #ascii-container.has-shadow {
       filter: drop-shadow(calc(var(--xOffset) * -1) calc(var(--yOffset) * -1) 4px hsl(var(--color) 50% 50%));
     }
 
@@ -316,6 +319,7 @@
       button.addEventListener('click', () => {
         // Replacing textContent would remove dots from earlier clicks.
         if (!button.firstChild) button.append('!');
+        asciiContainer.classList.add('has-shadow');
         applyEffect();
         showConfetti(button);
       });
