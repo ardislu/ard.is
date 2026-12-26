@@ -312,13 +312,27 @@
       }
     }
 
-    function addEffectButton(name, applyEffect) {
+    function addEffectButton(name, symbol, applyEffect) {
       const button = document.createElement('button');
       button.classList.add('effect', name);
       button.style.setProperty('--delay', `${randomBetween(0, 5)}s`);
+      const glyph = document.createTextNode('');
+      button.append(glyph);
+      button.setAttribute('aria-label', `Change ${name}`);
+      let timer;
       button.addEventListener('click', () => {
-        // Replacing textContent would remove dots from earlier clicks.
-        if (!button.firstChild) button.append('!');
+        clearTimeout(timer);
+        let remaining = reducedMotion.matches ? 0 : 6;
+        function glitch() {
+          if (remaining === 0) {
+            glyph.data = symbol;
+            return;
+          }
+          glyph.data = cycle[Math.floor(Math.random() * cycle.length)];
+          remaining--;
+          timer = setTimeout(glitch, 40);
+        }
+        glitch();
         asciiContainer.classList.add('has-shadow');
         applyEffect();
         showConfetti(button);
@@ -326,19 +340,19 @@
       effectButtons.push(button);
     }
 
-    addEffectButton('background', () => {
+    addEffectButton('background', '◐', () => {
       const hue = Math.floor(randomBetween(0, 360));
       asciiContainer.style.setProperty('--color', `${hue}deg`);
     });
 
-    addEffectButton('skew', () => {
+    addEffectButton('skew', '▱', () => {
       const skew = randomBetween(1, 9) * randomSign();
       asciiContainer.style.setProperty('--skew', `${skew}deg`);
     });
 
     const highlightStyle = document.createElement('style');
     document.head.appendChild(highlightStyle);
-    addEffectButton('color', () => {
+    addEffectButton('color', '✦', () => {
       if (CSS.highlights !== undefined) {
         const textNode = asciiContainer.firstChild;
         const highlights = Array.from({ length: 10 }, () => []);
@@ -356,7 +370,7 @@
       }
     });
 
-    addEffectButton('translate', () => {
+    addEffectButton('translate', '↗', () => {
       for (const axis of ['x', 'y']) {
         const offset = Math.floor(randomBetween(5, 10)) * randomSign();
         asciiContainer.style.setProperty(`--${axis}Offset`, `${offset}px`);
