@@ -167,39 +167,42 @@
 
     #theme-toggle {
       appearance: none;
-      width: 40px;
-      height: 22px;
-      border-radius: 22px;
-      background: hsl(216deg 10% 55%);
+      display: flex;
+      padding: 3px;
+      border: 1px solid currentColor;
+      border-radius: 2rem;
+      color: inherit;
+      font-size: 1rem;
       cursor: pointer;
-      position: relative;
-      transition: background-color 200ms, filter 400ms;
+    }
+
+    #theme-toggle::before,
+    #theme-toggle::after {
+      content: "☀️";
+      content: "☀️" / "";
+      display: grid;
+      place-items: center;
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+      border-radius: 50%;
+    }
+
+    #theme-toggle::after {
+      content: "🌙";
+      content: "🌙" / "";
+    }
+
+    #theme-toggle:not(:checked)::before,
+    #theme-toggle:checked::after {
+      background: light-dark(hsl(216deg 100% 30%), hsl(216deg 100% 85%));
+      outline: 2px solid transparent;
+      outline-offset: -2px;
     }
 
     #theme-toggle:hover,
-    #theme-toggle:focus {
-      transition: filter 200ms;
-      filter: brightness(1.2);
-    }
-
-    #theme-toggle::before {
-      content: "";
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      top: 4px;
-      left: 4px;
-      border-radius: 50%;
-      background: hsl(216deg 50% 90%);
-      transition: transform 200ms;
-    }
-
-    #theme-toggle:checked {
-      background: hsl(216deg 90% 45%);
-    }
-
-    #theme-toggle:checked::before {
-      transform: translateX(18px);
+    #theme-toggle:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
     }
   </style>
 </head>
